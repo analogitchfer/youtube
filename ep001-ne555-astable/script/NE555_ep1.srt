@@ -1,0 +1,371 @@
+1
+00:00:01,500 --> 00:00:06,577
+We’ll take a look at the 555 and the very basics of PWM.
+
+2
+00:00:14,000 --> 00:00:20,763
+The 555 is one of the oldest chips still in production going back to 1973.
+
+3
+00:00:21,113 --> 00:00:26,702
+It has eight pins. Power on pin 8, ground on pin 1, and output on pin 3.
+
+4
+00:00:27,052 --> 00:00:35,065
+Inside, three equal resistors divide the supply into two reference levels: one third and two thirds of VCC.
+
+5
+00:00:35,065 --> 00:00:41,131
+Two comparators watch pin 2, trigger, and pin 6, threshold, against those levels.
+
+6
+00:00:41,131 --> 00:00:48,919
+They set and reset a flip-flop, and the flip-flop drives the output and a discharge transistor on pin 7.
+
+7
+00:00:49,269 --> 00:00:52,403
+Pin 4 resets everything when it’s pulled low.
+
+8
+00:00:52,403 --> 00:00:59,018
+Pin 5, control, is the two-thirds point of the divider itself, so you can reach in and move it.
+
+9
+00:00:59,368 --> 00:01:01,619
+Here’s the plan for this video.
+
+10
+00:01:01,619 --> 00:01:08,953
+This is Section 6.3.2 of the datasheet, Astable Operation, and the circuit we’ll build is Figure 6-5.
+
+11
+00:01:08,953 --> 00:01:11,785
+First we’ll work out why it oscillates.
+
+12
+00:01:11,785 --> 00:01:23,475
+Then we’ll use equations 1 to 6 to predict its frequency and duty cycle, check that prediction in LTspice, build it on a breadboard, and measure it with a scope.
+
+13
+00:01:23,825 --> 00:01:32,670
+The datasheet’s example uses 5 and 3 kilohms and 0.15 microfarads. I’m using parts I had on hand:
+
+14
+00:01:32,670 --> 00:01:42,427
+4.7 and 3 kilohms, and 0.1 microfarads. The equations work for any values, so let’s see how close they get.
+
+15
+00:01:42,777 --> 00:01:50,611
+In Figure 6-5, trigger and threshold, pins 2 and 6, are tied together and connected to the timing capacitor.
+
+16
+00:01:50,611 --> 00:01:54,745
+So the chip is watching one thing: the capacitor voltage.
+
+17
+00:01:55,095 --> 00:02:02,799
+At power-up the capacitor is empty, below one third of the supply. The trigger comparator sets the flip-flop:
+
+18
+00:02:02,799 --> 00:02:07,392
+the output pin goes high, and the discharge transistor turns off.
+
+19
+00:02:07,392 --> 00:02:12,269
+Current flows from the supply, through RA and RB, into the capacitor.
+
+20
+00:02:12,619 --> 00:02:19,687
+When the capacitor reaches two thirds of the supply, the threshold comparator resets the flip-flop.
+
+21
+00:02:19,687 --> 00:02:25,256
+The output goes low, and pin 7 connects the point between RA and RB to ground.
+
+22
+00:02:25,256 --> 00:02:30,681
+Now the capacitor drains through RB alone, until it falls back to one third.
+
+23
+00:02:30,681 --> 00:02:34,251
+The output goes high again, and the cycle repeats.
+
+24
+00:02:34,601 --> 00:02:39,747
+Charging goes through RA plus RB. Discharging goes through RB only.
+
+25
+00:02:39,747 --> 00:02:43,817
+That’s why the high time is longer than the low time.
+
+26
+00:02:44,167 --> 00:02:47,698
+Here’s the whole relationship in one picture.
+
+27
+00:02:47,698 --> 00:02:53,192
+Every time the capacitor reaches 3.33 volts, the output drops to zero.
+
+28
+00:02:53,192 --> 00:02:57,900
+Every time it falls to 1.67 volts, the output jumps back up.
+
+29
+00:02:57,900 --> 00:03:05,905
+The output tells you which way the capacitor is going: high while it charges, low while it discharges.
+
+30
+00:03:06,255 --> 00:03:08,935
+Where do those two levels come from?
+
+31
+00:03:08,935 --> 00:03:14,592
+Inside the chip, three equal resistors sit in series between VCC and ground.
+
+32
+00:03:14,592 --> 00:03:20,399
+With 5 volts, the upper junction sits at 3.33 volts and the lower one at 1.67.
+
+33
+00:03:20,399 --> 00:03:25,907
+The upper junction is the reference for the threshold comparator on pin 6.
+
+34
+00:03:25,907 --> 00:03:30,895
+The lower one is the reference for the trigger comparator on pin 2.
+
+35
+00:03:31,245 --> 00:03:35,948
+The threshold comparator asks one question: is pin 6 above two thirds?
+
+36
+00:03:35,948 --> 00:03:41,861
+If it is, it resets the flip-flop, and the output goes low. The trigger comparator asks:
+
+37
+00:03:41,861 --> 00:03:47,505
+is pin 2 below one third? If it is, it sets the flip-flop, and the output goes high.
+
+38
+00:03:47,505 --> 00:03:54,292
+Between the two levels neither comparator acts, and the flip-flop simply remembers the last decision.
+
+39
+00:03:54,292 --> 00:03:58,659
+That memory is what turns two levels into a steady on-off rhythm.
+
+40
+00:03:59,009 --> 00:04:01,446
+A divider scales with the supply.
+
+41
+00:04:01,446 --> 00:04:11,487
+At 9 volts the levels move to 3 and 6 volts, but the capacitor still travels from one third to two thirds, so the timing stays the same.
+
+42
+00:04:11,487 --> 00:04:20,790
+Equal resistors also put the lower level at exactly half the upper one, and that’s where the 0.693 in the formulas comes from.
+
+43
+00:04:21,140 --> 00:04:27,659
+One more detail in the simulation: the very first high pulse is longer.
+
+44
+00:04:27,659 --> 00:04:38,310
+The capacitor starts at zero, not at one third, so the first charge takes about 1.1 time constants instead of 0.693:
+
+45
+00:04:38,310 --> 00:04:41,983
+about 0.85 milliseconds instead of 0.53.
+
+46
+00:04:42,333 --> 00:04:50,354
+Each half of the cycle is an RC curve between one third and two thirds of the supply.
+
+47
+00:04:50,354 --> 00:04:56,298
+That always takes 0.693 time constants, the natural log of two.
+
+48
+00:04:56,298 --> 00:05:05,074
+So the high time is 0.693 times RA plus RB, times C. The low time is 0.693 times RB, times C.
+
+49
+00:05:05,424 --> 00:05:16,646
+With the parts on my bench, RA is 4.7 kilohms, RB is 3 kilohms and C is 0.1 microfarads.
+
+50
+00:05:16,646 --> 00:05:28,505
+RA plus RB is 7.7 kilohms. Times 0.1 microfarads, times 0.693, gives 0.534 milliseconds high.
+
+51
+00:05:28,505 --> 00:05:41,130
+RB alone gives 0.208 milliseconds low. Together, 0.742 milliseconds: about 1,346 cycles per second.
+
+52
+00:05:41,480 --> 00:05:50,698
+The output is high for 0.534 out of every 0.742 milliseconds. That fraction, 72 percent, is the duty cycle.
+
+53
+00:05:50,698 --> 00:05:59,571
+Both thresholds are fractions of the supply, so neither the frequency nor the duty cycle depends on it.
+
+54
+00:05:59,921 --> 00:06:08,325
+And that’s PWM. A motor, an LED, or a simple filter can’t follow 1,346 pulses a second;
+
+55
+00:06:08,325 --> 00:06:17,114
+it responds to the average. High 72 percent of the time means 72 percent of the high level:
+
+56
+00:06:17,114 --> 00:06:20,785
+with a 5 volt supply, about 3.5 volts.
+
+57
+00:06:21,135 --> 00:06:26,892
+One thing to notice now: the high time includes RB, and the low time is RB alone.
+
+58
+00:06:26,892 --> 00:06:33,572
+So in this circuit the output is always high more than half the time. We’ll come back to that.
+
+59
+00:06:33,922 --> 00:06:41,215
+Here’s the same circuit in LTspice. The 555 model is a simplified one I wrote for this channel;
+
+60
+00:06:41,215 --> 00:06:44,823
+it’s in the GitHub folder with everything else.
+
+61
+00:06:45,173 --> 00:06:52,501
+On the first cycle the capacitor starts from zero, so the first high pulse is longer.
+
+62
+00:06:52,501 --> 00:06:59,742
+After that it bounces between 1.67 and 3.33 volts: one third and two thirds of five.
+
+63
+00:06:59,742 --> 00:07:08,363
+The simulator measures 1,345 hertz and 71.7 percent, within a fraction of a percent of the formulas.
+
+64
+00:07:08,713 --> 00:07:16,137
+Now let’s use the simulator to try the obvious way to change the duty cycle: change RB.
+
+65
+00:07:16,137 --> 00:07:22,964
+At 1 kilohm the output is high 85 percent of the time, at 30 kilohms 54 percent.
+
+66
+00:07:22,964 --> 00:07:28,425
+But the frequency moves too, from about 2,150 hertz down to 220.
+
+67
+00:07:28,425 --> 00:07:33,545
+In this circuit, duty cycle and frequency are tied together.
+
+68
+00:07:33,895 --> 00:07:38,807
+On the breadboard: pin 1 to ground and pin 8 to 5 volts.
+
+69
+00:07:38,807 --> 00:07:44,596
+Pin 4, reset, goes straight to 5 volts, so the timer never resets.
+
+70
+00:07:44,596 --> 00:07:54,244
+RA, 4.7 kilohms, runs from 5 volts to pin 7. RB, 3 kilohms, runs from pin 7 to pins 6 and 2, which are joined.
+
+71
+00:07:54,244 --> 00:07:58,279
+C, 0.1 microfarads, goes from there to ground.
+
+72
+00:07:58,629 --> 00:08:11,598
+The 1 kilohm pull-up goes from the output, pin 3, to 5 volts, and a 10 nanofarad capacitor across the supply keeps the 555’s switching spikes off the rail.
+
+73
+00:08:11,598 --> 00:08:13,690
+Pin 5 stays open for now.
+
+74
+00:08:14,040 --> 00:08:16,749
+The scope probe goes on the output, pin 3.
+
+75
+00:08:17,099 --> 00:08:24,770
+I added two LEDs. The blue one is just a power indicator: it’s on whenever the board has 5 volts.
+
+76
+00:08:24,770 --> 00:08:34,418
+The yellow one sits between 5 volts and the output, so it lights when the output is low, while the 555 is sinking current.
+
+77
+00:08:34,418 --> 00:08:41,931
+It looks steadily lit, but it’s switching about 1,460 times a second, far too fast for the eye.
+
+78
+00:08:42,281 --> 00:08:48,220
+That’s what the datasheet calls the output driver duty cycle, equation 5:
+
+79
+00:08:48,220 --> 00:08:57,089
+the low time divided by the period, RB over RA plus two RB. Here that’s 28 percent, the other side of our 72.
+
+80
+00:08:57,089 --> 00:09:03,679
+So the yellow LED is on 28 percent of the time, and what you see is that average.
+
+81
+00:09:04,029 --> 00:09:16,914
+On the scope: 1.46 kilohertz and 71.6 percent, against 1,346 hertz and 72.0 percent from the formulas.
+
+82
+00:09:17,264 --> 00:09:20,226
+The duty cycle is within half a percent.
+
+83
+00:09:20,226 --> 00:09:26,521
+It depends only on the ratio of the two resistors, so their tolerances mostly cancel.
+
+84
+00:09:26,521 --> 00:09:31,852
+The frequency is about 8 percent high, and that points to the capacitor:
+
+85
+00:09:31,852 --> 00:09:40,887
+the frequency depends on its actual value, and a ceramic 0.1 microfarad part is often allowed 10 or 20 percent either way.
+
+86
+00:09:40,887 --> 00:09:44,293
+This one behaves like about 0.092 microfarads.
+
+87
+00:09:44,643 --> 00:09:44,876
+So:
+
+88
+00:09:44,876 --> 00:09:54,883
+with two resistors and a capacitor, the 555 makes PWM, and the datasheet’s formulas predict the duty cycle within half a percent;
+
+89
+00:09:54,883 --> 00:09:59,150
+the frequency is off only by the capacitor’s tolerance.
+
+90
+00:09:59,500 --> 00:10:01,633
+But this circuit has two limits:
+
+91
+00:10:01,633 --> 00:10:06,967
+it can’t go below 50 percent, and changing the duty cycle changes the frequency.
+
+92
+00:10:06,967 --> 00:10:10,700
+I may make another video showing how to get around them.
+
+93
+00:10:11,050 --> 00:10:18,410
+The LTspice files, the 555 model and this script are on GitHub; the link is in the description.
