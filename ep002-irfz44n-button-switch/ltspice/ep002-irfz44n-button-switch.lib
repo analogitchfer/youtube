@@ -1,0 +1,8 @@
+* PushButton - momentary push button for simulations (normally open)
+* on1/off1 .. on3/off3: times when the button is pressed and released (unused presses at 99 s)
+.subckt PushButton A B params: on1=99 off1=99 on2=99 off2=99 on3=99 off3=99
+Bp c 0 V=min(1,max(0,(time-on1)*1e4))*min(1,max(0,(off1-time)*1e4))+min(1,max(0,(time-on2)*1e4))*min(1,max(0,(off2-time)*1e4))+min(1,max(0,(time-on3)*1e4))*min(1,max(0,(off3-time)*1e4))
+Rp c 0 1Meg
+Sp A B c 0 PB_SW
+.model PB_SW SW(Ron=50m Roff=10G Vt=0.5 Vh=0.2)
+.ends PushButton

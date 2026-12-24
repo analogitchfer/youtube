@@ -1,0 +1,323 @@
+1
+00:00:01,500 --> 00:00:06,320
+The very basics of driving a MOSFET, with as few parts as possible:
+
+2
+00:00:06,320 --> 00:00:10,780
+a button on five volts, switching a load on twenty-four volts.
+
+3
+00:00:11,130 --> 00:00:14,074
+Press, it turns on. Release, it turns off.
+
+4
+00:00:14,074 --> 00:00:18,981
+Along the way, a few things to keep in mind whenever you use a MOSFET.
+
+5
+00:00:23,130 --> 00:00:28,677
+Switching twenty-four volts with a button: a building block for bigger MOSFET projects.
+
+6
+00:00:29,027 --> 00:00:33,306
+The goal of this series is to use MOSFETs to switch bigger loads:
+
+7
+00:00:33,306 --> 00:00:36,334
+driving a motor, charging a battery, and more.
+
+8
+00:00:36,334 --> 00:00:41,272
+We’ll build up one block at a time, and the first block is a single switch.
+
+9
+00:00:41,622 --> 00:00:49,899
+The switch is an IRFZ44N, an N-channel power MOSFET. It has three legs: gate, drain and source.
+
+10
+00:00:50,249 --> 00:00:57,012
+The gate controls it. Put enough voltage between gate and source, and current can flow from drain to source.
+
+11
+00:00:57,362 --> 00:01:05,271
+Three numbers from the datasheet matter today. The first is the drain-to-source breakdown voltage, V(BR)DSS:
+
+12
+00:01:05,271 --> 00:01:10,397
+fifty-five volts, plenty for the twenty-four volts we’ll be switching.
+
+13
+00:01:10,747 --> 00:01:18,136
+The second is the gate threshold voltage, VGS(th): between two and four volts, depending on the part.
+
+14
+00:01:18,136 --> 00:01:23,183
+Look at how it’s measured: with only a quarter of a milliamp flowing.
+
+15
+00:01:23,183 --> 00:01:26,256
+At the threshold, the MOSFET is barely on.
+
+16
+00:01:26,606 --> 00:01:29,460
+The third is the on-resistance, RDS(on):
+
+17
+00:01:29,460 --> 00:01:36,953
+seventeen and a half milliohms at most, but only with ten volts on the gate and twenty-five amps flowing.
+
+18
+00:01:37,303 --> 00:01:41,739
+The output curves in figure one show why the gate voltage matters.
+
+19
+00:01:41,739 --> 00:01:46,310
+With ten volts on the gate, the MOSFET carries about a hundred amps.
+
+20
+00:01:46,310 --> 00:01:50,209
+With four and a half volts, it levels off at around eight.
+
+21
+00:01:50,559 --> 00:01:59,482
+Five volts sits near that bottom curve, and with a threshold that can be as high as four volts, some parts will barely turn on.
+
+22
+00:01:59,482 --> 00:02:04,682
+That’s fine for an LED’s few milliamps, but not for amps of motor current.
+
+23
+00:02:05,032 --> 00:02:08,820
+One more limit, from the absolute maximum ratings:
+
+24
+00:02:08,820 --> 00:02:14,653
+the gate-to-source voltage, VGS, must stay within plus or minus twenty volts.
+
+25
+00:02:15,003 --> 00:02:16,687
+The plan has two sides.
+
+26
+00:02:16,687 --> 00:02:24,229
+A five volt control side with the button, and a twenty-four volt load side with the LED and the MOSFET.
+
+27
+00:02:24,229 --> 00:02:26,865
+The only thing they share is ground.
+
+28
+00:02:27,215 --> 00:02:34,661
+The MOSFET sits between the LED and ground. That’s called a low-side switch, and it keeps things simple:
+
+29
+00:02:34,661 --> 00:02:39,887
+the source is at zero volts, so the gate voltage is measured from ground.
+
+30
+00:02:40,237 --> 00:02:46,381
+Low-side switching shows up everywhere in power electronics, so it’s worth getting familiar with it.
+
+31
+00:02:46,731 --> 00:02:49,242
+Its big advantage is the gate drive.
+
+32
+00:02:49,242 --> 00:02:58,379
+The source is tied to ground, so a few volts above ground turn the MOSFET on, whether the load runs on twelve volts or forty-eight.
+
+33
+00:02:58,729 --> 00:03:07,859
+It also lets us use an N-channel MOSFET, which for the same size and price has a lower on-resistance than a P-channel one.
+
+34
+00:03:08,209 --> 00:03:08,873
+The catch:
+
+35
+00:03:08,873 --> 00:03:16,776
+the switch disconnects the load from ground, not from the supply, so the load always has twenty-four volts on one side.
+
+36
+00:03:16,776 --> 00:03:24,081
+Switching the supply side is called high-side switching, and it’s harder. We’ll get there later in the series.
+
+37
+00:03:24,431 --> 00:03:30,305
+The gate itself behaves like a small capacitor, about one and a half nanofarads;
+
+38
+00:03:30,305 --> 00:03:37,353
+the datasheet calls it the input capacitance, Ciss. Once it’s charged, no current flows into it.
+
+39
+00:03:37,353 --> 00:03:41,391
+That will matter when we remove the discharge resistor.
+
+40
+00:03:41,741 --> 00:03:47,097
+Press the button, and five volts charges the gate through R1, a hundred ohms.
+
+41
+00:03:47,097 --> 00:03:54,052
+R1 limits the current spike while the gate fills up, but it stays small so the gate charges quickly:
+
+42
+00:03:54,052 --> 00:04:00,173
+a hundred ohms times one and a half nanofarads is about a hundred and fifty nanoseconds.
+
+43
+00:04:00,523 --> 00:04:04,415
+With the gate above its threshold, the MOSFET conducts.
+
+44
+00:04:04,415 --> 00:04:12,129
+Current flows from twenty-four volts, through R3 and the LED, into the drain and out of the source to ground.
+
+45
+00:04:12,479 --> 00:04:21,252
+How much current? Twenty-four volts minus about two volts for the LED, divided by four point seven kilohms.
+
+46
+00:04:21,252 --> 00:04:24,532
+That’s about four point seven milliamps.
+
+47
+00:04:24,882 --> 00:04:30,215
+R3 dissipates about a tenth of a watt, so a quarter-watt resistor is fine.
+
+48
+00:04:30,565 --> 00:04:34,921
+Release the button, and the gate still holds its charge.
+
+49
+00:04:34,921 --> 00:04:41,067
+R2, the discharge resistor, ten kilohms to ground, gives that charge a way out.
+
+50
+00:04:41,067 --> 00:04:44,645
+The gate drops to zero, and the LED turns off.
+
+51
+00:04:44,995 --> 00:04:52,313
+Without R2, the charge has nowhere to go. The MOSFET keeps conducting, and the LED stays on.
+
+52
+00:04:52,663 --> 00:04:58,378
+Here’s the same circuit in LTspice. The button is a small model that presses itself:
+
+53
+00:04:58,378 --> 00:05:02,732
+from ten to thirty milliseconds, and again from sixty to eighty.
+
+54
+00:05:03,082 --> 00:05:08,469
+The gate follows the button: five volts while pressed, zero when released.
+
+55
+00:05:08,469 --> 00:05:14,730
+And the LED current jumps to four point seven milliamps each time, just as calculated.
+
+56
+00:05:15,080 --> 00:05:17,651
+Now the same run with R2 left out.
+
+57
+00:05:17,651 --> 00:05:23,699
+After the first press the gate stays at five volts, and the LED never turns off.
+
+58
+00:05:24,049 --> 00:05:27,633
+The files are on GitHub, so you can try it yourself.
+
+59
+00:05:27,983 --> 00:05:33,334
+The bench supply gives five volts on one channel and twenty-four on the other.
+
+60
+00:05:33,334 --> 00:05:42,528
+On the breadboard, the twenty-four volt rail runs along the top and the five volt rail along the bottom, and their grounds are joined.
+
+61
+00:05:42,528 --> 00:05:47,673
+The red and blue LEDs are just power indicators; the green one is our load.
+
+62
+00:05:48,023 --> 00:05:52,336
+The button feeds the gate through R1, with R2 to ground.
+
+63
+00:05:52,336 --> 00:05:58,882
+The LED and R3 go from twenty-four volts to the drain, and the source goes to ground.
+
+64
+00:05:59,232 --> 00:06:01,297
+Two habits before powering up:
+
+65
+00:06:01,297 --> 00:06:08,043
+check the pinout, gate, drain, source, and set a low current limit on the twenty-four volt supply.
+
+66
+00:06:08,393 --> 00:06:12,382
+Press, and the LED turns on. Release, and it turns off.
+
+67
+00:06:12,732 --> 00:06:21,095
+Now R2 comes out. Press once and release. The LED stays on: the gate is still charged, and nothing drains it.
+
+68
+00:06:21,445 --> 00:06:26,735
+Put R2 back, and the charge finally has a way out. The LED turns off.
+
+69
+00:06:27,085 --> 00:06:32,128
+On the scope, here’s the moment the button is released, with R2 in place.
+
+70
+00:06:32,128 --> 00:06:37,171
+The gate falls from five volts to zero in about a tenth of a millisecond:
+
+71
+00:06:37,171 --> 00:06:40,141
+that’s how long R2 takes to empty the gate.
+
+72
+00:06:40,491 --> 00:06:43,203
+Notice the small step around three volts.
+
+73
+00:06:43,203 --> 00:06:51,934
+While the drain swings up toward twenty-four volts, the gate-to-drain capacitance has to discharge too, and the gate voltage pauses.
+
+74
+00:06:51,934 --> 00:06:57,622
+It’s called the Miller plateau, and it’s the flat part of figure six in the datasheet.
+
+75
+00:06:57,972 --> 00:07:01,035
+In a real circuit a floating gate is a fault.
+
+76
+00:07:01,035 --> 00:07:08,319
+The load can switch on by itself, from a stray charge or a touch. That’s why the pull-down is always there.
+
+77
+00:07:08,669 --> 00:07:16,029
+So a five volt button can switch twenty-four volts, as long as the load is small and the gate has a pull-down.
+
+78
+00:07:16,379 --> 00:07:20,444
+For amps of motor current, the gate wants ten to twelve volts.
+
+79
+00:07:20,444 --> 00:07:26,149
+And when the MOSFET moves to the high side, its gate has to go above the supply itself.
+
+80
+00:07:26,499 --> 00:07:31,139
+That’s the job of a gate driver, which we’ll look at in a future video.
+
+81
+00:07:31,139 --> 00:07:34,798
+The files are on GitHub, the link is in the description.
