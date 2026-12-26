@@ -1,0 +1,32 @@
+* NE555_bhv - behavioral NE555 timer (LTspice and ngspice)
+* Pins: GND(VSS) TRIG OUT RESET CONT THRES DISCH VCC  (= package pins 1..8)
+* Thresholds come from an internal 5k/5k/5k divider: THRES level = V(CONT) ~ 2/3 VCC,
+* TRIG level = V(CONT)/2 ~ 1/3 VCC. Driving CONT moves both (pulse-position / PWM tricks).
+* Output high ~ VCC-1.4 V without a pull-up (source only, 2.5 ohm), up to VCC with a pull-up; low via 10 ohm.
+* DISCH is a ~15 ohm switch to GND while the output is low.
+* Simplified: no propagation delay, no supply-current detail. Needs 'uic' on .tran.
+.subckt NE555_bhv VSS TRIG OUT RESET CONT THRES DISCH VCC
+R1 VCC CONT 5k
+R2 CONT LO 5k
+R3 LO VSS 5k
+Rq VCC VSS 2k
+Bs S VSS V=0.5*(1+tanh(100*(V(LO)-V(TRIG))))
+Br R VSS V=0.5*(1+tanh(100*(V(THRES)-V(CONT))))
+Brs RS VSS V=0.5*(1+tanh(20*(V(RESET)-V(VSS)-0.7)))
+* flip-flop: two cross-coupled NOR gates (steep sigmoids, 1 ns RC delay each).
+* TRIG (set) wins over THRES (reset); RESET pin low forces the output low.
+Bsp SP VSS V=V(S)*V(RS)
+Brp RP VSS V=V(R)*(1-V(S))+(1-V(RS))
+Bqa QA VSS V=1-0.5*(1+tanh(30*(V(RP)+V(QBD)-0.5)))
+Bqba QBA VSS V=1-0.5*(1+tanh(30*(V(SP)+V(QD)-0.5)))
+Rqa QA QD 1k
+Cqa QD VSS 1p
+Rqb QBA QBD 1k
+Cqb QBD VSS 1p
+Bqo Q VSS V=0.5*(1+tanh(50*(V(QD)-0.5)))
+* output: high side only sources (bipolar Darlington, ~VCC-1.4 V); a pull-up RL can lift it toward VCC
+Bh VSS OUT I=V(Q,VSS)*max(V(VCC)-1.4-V(OUT),0)/2.5
+Bl OUT VSS I=(1-V(Q,VSS))*(V(OUT)-V(VSS))/10
+Rol OUT VSS 1Meg
+Bd DISCH VSS I=(1-V(Q,VSS))*(V(DISCH)-V(VSS))/15
+.ends NE555_bhv

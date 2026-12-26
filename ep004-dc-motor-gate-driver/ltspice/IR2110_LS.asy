@@ -1,0 +1,51 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -80 -112 80 112
+TEXT 0 -48 Center 2 IR2110
+TEXT 0 -20 Center 0 low side only
+TEXT -74 0 Left 0 LIN
+TEXT -74 48 Left 0 SD
+TEXT 74 0 Right 0 LO
+TEXT -32 -98 Center 0 VDD
+TEXT 32 -98 Center 0 VCC
+TEXT -32 98 Center 0 VSS
+TEXT 32 98 Center 0 COM
+TEXT -92 -10 Center 0 12
+TEXT -92 38 Center 0 11
+TEXT 92 -10 Center 0 1
+TEXT -22 -120 Left 0 9
+TEXT 42 -120 Left 0 3
+TEXT -22 120 Left 0 13
+TEXT 42 120 Left 0 2
+LINE Normal -96 0 -80 0
+LINE Normal -96 48 -80 48
+LINE Normal 80 0 96 0
+LINE Normal -32 -128 -32 -112
+LINE Normal 32 -128 32 -112
+LINE Normal -32 112 -32 128
+LINE Normal 32 112 32 128
+WINDOW 0 0 -150 Bottom 2
+SYMATTR Value IR2110_LS
+SYMATTR Prefix X
+SYMATTR Description IR2110 low side - simplified model
+PIN -96 0 NONE 0
+PINATTR PinName LIN
+PINATTR SpiceOrder 1
+PIN -96 48 NONE 0
+PINATTR PinName SD
+PINATTR SpiceOrder 2
+PIN -32 -128 NONE 0
+PINATTR PinName VDD
+PINATTR SpiceOrder 3
+PIN -32 128 NONE 0
+PINATTR PinName VSS
+PINATTR SpiceOrder 4
+PIN 32 -128 NONE 0
+PINATTR PinName VCC
+PINATTR SpiceOrder 5
+PIN 32 128 NONE 0
+PINATTR PinName COM
+PINATTR SpiceOrder 6
+PIN 96 0 NONE 0
+PINATTR PinName LO
+PINATTR SpiceOrder 7

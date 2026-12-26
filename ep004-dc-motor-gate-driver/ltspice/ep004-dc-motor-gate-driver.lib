@@ -1,0 +1,26 @@
+* Simplified models for episode 4 (LTspice and ngspice)
+* IR2110_LS - low side of an IR2110 gate driver: Schmitt input scaled to VDD, about 110 ns delay,
+* undervoltage lockout near 8.4 V, output limited to about 2.5 A. The high side is not modelled.
+.subckt IR2110_LS LIN SD VDD VSS VCC COM LO
+Rl LIN VSS 750k
+Rs SD VSS 750k
+Bi a 0 V=0.125*(1+tanh(25*(V(LIN,VSS)/max(V(VDD,VSS),1)-0.52)))*(1-tanh(25*(V(SD,VSS)/max(V(VDD,VSS),1)-0.52)))*(1+tanh(5*(V(VCC,COM)-8.4)))
+Rd a d 1k
+Cd d 0 160p
+Bq q 0 V=0.5*(1+tanh(20*(V(d)-0.5)))
+Bh VCC LO I=V(q)*2.5*tanh(V(VCC,LO)/3)
+Bl LO COM I=(1-V(q))*2.5*tanh(V(LO,COM)/3)
+Ro LO COM 100k
+Co LO COM 200p
+.ends IR2110_LS
+* DCMOTOR - brushed DC motor: winding R and L, back-EMF Ke*speed, inertia J, load torque Tl.
+* Pin W is the speed: 1 V = 1 rad/s. w0 is the speed at the start of the simulation.
+.subckt DCMOTOR P M W params: R=0.5 L=0.5m Ke=0.063 J=3e-4 Tl=0.1 w0=0
+L1 P n1 {L}
+R1 n1 n2 {R}
+Vs n2 n3 0
+Be n3 M V={Ke}*V(W)
+Bt 0 W I={Ke}*I(Vs)-{Tl}*tanh(V(W))
+Cj W 0 {J} IC={w0}
+Rw W 0 1Meg
+.ends DCMOTOR
