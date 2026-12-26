@@ -1,0 +1,12 @@
+* PushButton - momentary push button for simulations (normally open)
+* on1/off1 .. on3/off3: times when the button is pressed and released (unused presses at 99 s)
+.subckt PushButton A B params: on1=99 off1=99 on2=99 off2=99 on3=99 off3=99
+Bp c 0 V=min(1,max(0,(time-on1)*1e4))*min(1,max(0,(off1-time)*1e4))+min(1,max(0,(time-on2)*1e4))*min(1,max(0,(off2-time)*1e4))+min(1,max(0,(time-on3)*1e4))*min(1,max(0,(off3-time)*1e4))
+Rp c 0 1Meg
+Sp A B c 0 PB_SW
+.model PB_SW SW(Ron=50m Roff=10G Vt=0.5 Vh=0.2)
+.ends PushButton
+
+* IRF9540N, P-channel MOSFET. Simplified model fitted to the main Infineon datasheet values
+* (threshold -2 to -4 V, 0.117 Ohm max at -10 V, Ciss 1300 pF, Crss 240 pF at -25 V). Not a manufacturer model.
+.model IRF9540N_EP5 VDMOS(pchan Vto=-3.2 Kp=9 Rd=60m Rs=20m Rg=3 Rb=30m Lambda=2m Cgs=1.06n Cgdmax=1.5n Cgdmin=0.15n A=0.4 Cjo=0.6n M=0.5 Vj=0.8 Is=1p tt=100n)

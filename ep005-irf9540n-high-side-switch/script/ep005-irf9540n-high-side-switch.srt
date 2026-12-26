@@ -1,0 +1,255 @@
+1
+00:00:01,000 --> 00:00:03,694
+Press a button, and an LED turns on.
+
+2
+00:00:03,694 --> 00:00:05,962
+We did this in our second video.
+
+3
+00:00:05,962 --> 00:00:09,279
+But this time, the MOSFET is driving on the high-side.
+
+4
+00:00:14,629 --> 00:00:18,790
+On the low side, the MOSFET sits between the load and ground.
+
+5
+00:00:18,790 --> 00:00:22,785
+On the high side, it sits between the supply and the load.
+
+6
+00:00:22,785 --> 00:00:27,966
+For that, we use a P-channel MOSFET, the IRF9540N.
+
+7
+00:00:27,966 --> 00:00:29,648
+It works upside down.
+
+8
+00:00:29,648 --> 00:00:32,101
+The source goes to 24 volts.
+
+9
+00:00:32,101 --> 00:00:35,501
+When the gate is also at 24 volts, it’s off.
+
+10
+00:00:35,501 --> 00:00:38,103
+Pull the gate lower, and it turns on.
+
+11
+00:00:38,103 --> 00:00:40,999
+So R2, the resistor that keeps it off,
+
+12
+00:00:40,999 --> 00:00:45,090
+now goes up to 24 volts instead of down to ground.
+
+13
+00:00:45,090 --> 00:00:48,152
+And the button pulls the gate down, through R1.
+
+14
+00:00:49,002 --> 00:00:53,620
+With a low-side switch, the load is still connected to 24 volts,
+
+15
+00:00:53,620 --> 00:00:55,271
+even when it’s off.
+
+16
+00:00:55,271 --> 00:00:59,614
+With a high-side switch, off means no voltage on the load.
+
+17
+00:00:59,614 --> 00:01:00,798
+That’s safer.
+
+18
+00:01:00,798 --> 00:01:05,352
+Say the switch is off, and a loose wire from the load touches ground.
+
+19
+00:01:05,352 --> 00:01:09,015
+On the low side, that can turn the load on by itself.
+
+20
+00:01:09,015 --> 00:01:11,488
+On the high side, nothing happens.
+
+21
+00:01:11,488 --> 00:01:14,089
+And the load can stay connected to ground.
+
+22
+00:01:14,089 --> 00:01:17,485
+In a car, for example, the metal body is the ground,
+
+23
+00:01:17,485 --> 00:01:20,609
+so many loads are switched on the high side.
+
+24
+00:01:21,459 --> 00:01:25,132
+There are two problems, and both are in the datasheet.
+
+25
+00:01:25,132 --> 00:01:27,351
+The first is the on-resistance.
+
+26
+00:01:27,351 --> 00:01:33,359
+For the IRF9540N, it’s 117 milli ohms at most.
+
+27
+00:01:33,359 --> 00:01:39,545
+The IRF540N is an N-channel part with the same 100 volt rating,
+
+28
+00:01:39,545 --> 00:01:42,770
+and it has only 44 milli ohms.
+
+29
+00:01:42,770 --> 00:01:46,076
+At 8 amps, that’s about 7 and a half watts of heat,
+
+30
+00:01:46,076 --> 00:01:47,912
+against less than three.
+
+31
+00:01:47,912 --> 00:01:50,203
+For an LED, it doesn’t matter.
+
+32
+00:01:50,203 --> 00:01:52,057
+For a motor, it does.
+
+33
+00:01:52,057 --> 00:01:56,047
+The second is the gate limit, plus or minus 20 volts.
+
+34
+00:01:56,047 --> 00:01:59,248
+It’s the same number as on the IRFZ44N,
+
+35
+00:01:59,248 --> 00:02:02,400
+but here it’s much easier to break.
+
+36
+00:02:02,400 --> 00:02:07,094
+The gate is measured from the source, and the source is at 24 volts.
+
+37
+00:02:07,094 --> 00:02:10,199
+If the button pulled the gate straight to ground,
+
+38
+00:02:10,199 --> 00:02:11,936
+that would be minus 24.
+
+39
+00:02:11,936 --> 00:02:13,215
+Too much.
+
+40
+00:02:13,215 --> 00:02:17,060
+That’s why R1 and R2 are both ten kilo ohms.
+
+41
+00:02:17,060 --> 00:02:21,442
+They split the 24 volts in half, so the gate stops at 12.
+
+42
+00:02:21,442 --> 00:02:22,818
+That’s inside the limit,
+
+43
+00:02:22,818 --> 00:02:25,603
+and enough to turn the MOSFET fully on.
+
+44
+00:02:25,603 --> 00:02:29,504
+It also means that a five volt signal can’t turn it off.
+
+45
+00:02:29,504 --> 00:02:33,177
+Five volts is still 19 volts below the source.
+
+46
+00:02:33,177 --> 00:02:35,215
+To drive it from a Raspberry Pi,
+
+47
+00:02:35,215 --> 00:02:38,012
+we’d need a small transistor in between.
+
+48
+00:02:38,862 --> 00:02:40,372
+Here’s the breadboard.
+
+49
+00:02:40,372 --> 00:02:42,815
+Holes with the same color are connected.
+
+50
+00:02:42,815 --> 00:02:46,199
+We need only one supply, 24 volts.
+
+51
+00:02:46,199 --> 00:02:49,551
+Pin 3, the source, goes to 24 volts.
+
+52
+00:02:49,551 --> 00:02:52,061
+Pin 2, the drain, goes to the LED,
+
+53
+00:02:52,061 --> 00:02:54,555
+and then through R3 to ground.
+
+54
+00:02:54,555 --> 00:02:58,340
+Pin 1, the gate, sits between R1 and R2.
+
+55
+00:02:58,340 --> 00:03:03,505
+With the button released, the gate is at 24 volts, and the LED is off.
+
+56
+00:03:03,505 --> 00:03:05,907
+Press it, and the gate drops to 12.
+
+57
+00:03:05,907 --> 00:03:07,609
+The LED turns on.
+
+58
+00:03:08,459 --> 00:03:11,663
+So: the low side is simpler, and wastes less power.
+
+59
+00:03:11,663 --> 00:03:15,518
+The high side is safer, and keeps the load on ground.
+
+60
+00:03:15,518 --> 00:03:18,938
+To run a motor forward and backward, we need both.
+
+61
+00:03:18,938 --> 00:03:21,134
+That’s where this series is going.
+
+62
+00:03:21,134 --> 00:03:24,379
+The schematic, the breadboard drawing, the simulation
+
+63
+00:03:24,379 --> 00:03:26,216
+and this script are on GitHub,
+
+64
+00:03:26,216 --> 00:03:29,344
+and the datasheet links are in the description.
