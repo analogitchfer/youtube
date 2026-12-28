@@ -1,0 +1,259 @@
+1
+00:00:01,000 --> 00:00:02,818
+The blue line is the input.
+
+2
+00:00:02,818 --> 00:00:05,899
+It climbs from 6 volts to almost 25.
+
+3
+00:00:05,899 --> 00:00:07,810
+The yellow line is the output.
+
+4
+00:00:07,810 --> 00:00:10,257
+It stays right there, at 5 volts.
+
+5
+00:00:16,607 --> 00:00:19,310
+We have 24 volts, and we need 5.
+
+6
+00:00:19,310 --> 00:00:24,402
+A 7805 can do that, but it burns everything it doesn’t use.
+
+7
+00:00:24,402 --> 00:00:27,443
+At 1 amp, that’s 19 watts of heat.
+
+8
+00:00:27,443 --> 00:00:29,914
+A buck converter does the same job,
+
+9
+00:00:29,914 --> 00:00:32,140
+and loses only about 1 watt.
+
+10
+00:00:33,990 --> 00:00:37,427
+The trick is something we already know: PWM.
+
+11
+00:00:37,427 --> 00:00:41,569
+If we switch 24 volts on for about one fifth of the time,
+
+12
+00:00:41,569 --> 00:00:44,227
+the average is about 5 volts.
+
+13
+00:00:44,227 --> 00:00:47,746
+But we don’t want pulses, we want a steady 5 volts.
+
+14
+00:00:47,746 --> 00:00:51,485
+So we add an inductor, a diode and a capacitor.
+
+15
+00:00:51,485 --> 00:00:54,308
+Switch on: current flows from the 24 volts
+
+16
+00:00:54,308 --> 00:00:58,151
+through the inductor, and the inductor stores energy.
+
+17
+00:00:58,151 --> 00:01:01,184
+Switch off: the inductor keeps the current flowing,
+
+18
+00:01:01,184 --> 00:01:02,772
+now through the diode.
+
+19
+00:01:02,772 --> 00:01:05,017
+And the capacitor smooths what’s left.
+
+20
+00:01:06,867 --> 00:01:10,074
+In Episode 3, we turned the knob ourselves.
+
+21
+00:01:10,074 --> 00:01:13,754
+Here, the LM2576 does it for us.
+
+22
+00:01:13,754 --> 00:01:16,366
+The switch and the PWM are inside,
+
+23
+00:01:16,366 --> 00:01:20,065
+and it runs 52 thousand times per second.
+
+24
+00:01:20,065 --> 00:01:24,308
+These resistors send a small part of the output back to pin 4.
+
+25
+00:01:24,308 --> 00:01:29,907
+The chip adjusts the PWM until that pin is at 1.23 volts.
+
+26
+00:01:29,907 --> 00:01:32,201
+So the resistors set the output.
+
+27
+00:01:32,201 --> 00:01:38,676
+With 10 kilohms on top and 3.33 below, we get 4.92 volts.
+
+28
+00:01:38,676 --> 00:01:42,437
+I didn’t have a 3.3, so it’s a 3 kilohm
+
+29
+00:01:42,437 --> 00:01:45,302
+and a 330 ohm in series.
+
+30
+00:01:45,302 --> 00:01:48,614
+And if we replace the top resistor with a potentiometer,
+
+31
+00:01:48,614 --> 00:01:50,550
+we get to choose the output.
+
+32
+00:01:50,550 --> 00:01:54,916
+With a 10 kilohm pot, and 1 kilohm below it,
+
+33
+00:01:54,916 --> 00:01:58,539
+it goes from 1.2 up to 13.5 volts.
+
+34
+00:02:00,389 --> 00:02:01,688
+Here’s the board.
+
+35
+00:02:01,688 --> 00:02:04,393
+The input capacitor sits close to the chip.
+
+36
+00:02:04,393 --> 00:02:07,280
+The stripe of the diode goes to the switch side.
+
+37
+00:02:07,280 --> 00:02:11,680
+Then the inductor, and 1000 microfarads at the output.
+
+38
+00:02:11,680 --> 00:02:14,947
+The leads of this diode are too thick for a breadboard,
+
+39
+00:02:14,947 --> 00:02:17,457
+so I soldered thin wires to them.
+
+40
+00:02:17,457 --> 00:02:21,386
+The red LED is the input, and the blue one is the output.
+
+41
+00:02:23,236 --> 00:02:25,448
+The load is a 100 ohm resistor,
+
+42
+00:02:25,448 --> 00:02:29,297
+with the meter in series, so it shows the current.
+
+43
+00:02:29,297 --> 00:02:32,842
+On the scope, yellow is the output and blue is the input.
+
+44
+00:02:32,842 --> 00:02:35,030
+Each one has its own scale.
+
+45
+00:02:35,030 --> 00:02:36,067
+Power on.
+
+46
+00:02:37,097 --> 00:02:41,641
+21 volts in, 5 volts out, and about 50 milliamps.
+
+47
+00:02:41,641 --> 00:02:43,481
+Now I turn the input down.
+
+48
+00:02:43,481 --> 00:02:44,508
+15.
+
+49
+00:02:45,538 --> 00:02:46,377
+10.
+
+50
+00:02:46,377 --> 00:02:47,190
+8.
+
+51
+00:02:47,190 --> 00:02:50,823
+The output doesn’t move, and neither does the current.
+
+52
+00:02:50,823 --> 00:02:54,510
+But below about 6 volts, the output starts to drop.
+
+53
+00:02:54,510 --> 00:02:56,752
+A buck converter can only step down,
+
+54
+00:02:56,752 --> 00:02:59,918
+so the input has to stay above the output.
+
+55
+00:02:59,918 --> 00:03:03,109
+Back up, all the way to almost 25 volts.
+
+56
+00:03:05,139 --> 00:03:06,698
+And we’re still at 5.
+
+57
+00:03:09,548 --> 00:03:12,307
+So: one chip, one inductor, one diode,
+
+58
+00:03:12,307 --> 00:03:15,709
+and a steady 5 volts from almost any input.
+
+59
+00:03:15,709 --> 00:03:19,077
+That’s how we’ll power our motor controller later,
+
+60
+00:03:19,077 --> 00:03:21,581
+from a single 24 volt supply.
+
+61
+00:03:21,581 --> 00:03:23,686
+Next time, we move a few wires,
+
+62
+00:03:23,686 --> 00:03:27,156
+and this same chip gives us minus 12 volts.
+
+63
+00:03:27,156 --> 00:03:30,421
+The schematic, the breadboard drawing, the simulation
+
+64
+00:03:30,421 --> 00:03:32,269
+and this script are on GitHub,
+
+65
+00:03:32,269 --> 00:03:35,291
+and the datasheet link is in the description.

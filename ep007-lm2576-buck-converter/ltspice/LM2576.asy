@@ -1,0 +1,23 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -144 -112 144 144
+TEXT 0 -80 Center 2 LM2576-ADJ
+WINDOW 0 0 -136 Center 2
+SYMATTR Value LM2576
+SYMATTR Prefix X
+SYMATTR Description LM2576-ADJ step-down regulator, simplified (needs ep007-lm2576-buck-converter.lib)
+PIN -144 -32 LEFT 8
+PINATTR PinName VIN(1)
+PINATTR SpiceOrder 1
+PIN 144 -32 RIGHT 8
+PINATTR PinName OUT(2)
+PINATTR SpiceOrder 2
+PIN 0 144 BOTTOM 8
+PINATTR PinName GND(3)
+PINATTR SpiceOrder 3
+PIN 144 64 RIGHT 8
+PINATTR PinName FB(4)
+PINATTR SpiceOrder 4
+PIN -144 64 LEFT 8
+PINATTR PinName ON/OFF(5)
+PINATTR SpiceOrder 5
