@@ -1,0 +1,319 @@
+1
+00:00:01,000 --> 00:00:03,852
+One motor, one knob, and two directions.
+
+2
+00:00:03,852 --> 00:00:04,855
+Forward.
+
+3
+00:00:06,885 --> 00:00:07,799
+Stop.
+
+4
+00:00:08,829 --> 00:00:09,917
+And reverse.
+
+5
+00:00:17,267 --> 00:00:21,595
+In Episode 4, we drove this motor, but only in one direction.
+
+6
+00:00:21,595 --> 00:00:24,935
+To reverse it, we have to swap its two wires.
+
+7
+00:00:24,935 --> 00:00:28,821
+We do that with four MOSFETs, two on each side of the motor.
+
+8
+00:00:28,821 --> 00:00:33,180
+This is called an H-bridge, because it looks like the letter H.
+
+9
+00:00:33,180 --> 00:00:34,297
+Why four?
+
+10
+00:00:34,297 --> 00:00:37,461
+To go both ways, each motor wire needs two:
+
+11
+00:00:37,461 --> 00:00:42,376
+one to connect it to 24 volts, and one to connect it to ground.
+
+12
+00:00:42,376 --> 00:00:45,335
+This motor has two wires, so that’s four.
+
+13
+00:00:45,335 --> 00:00:49,830
+Turn on Q1 and Q4, and the current goes from A to B.
+
+14
+00:00:49,830 --> 00:00:51,061
+That’s forward.
+
+15
+00:00:51,061 --> 00:00:55,122
+Turn on Q3 and Q2, and it goes from B to A.
+
+16
+00:00:55,122 --> 00:00:56,633
+That’s reverse.
+
+17
+00:00:56,633 --> 00:01:00,915
+The one at the top gets the PWM, and that sets the speed.
+
+18
+00:01:00,915 --> 00:01:03,420
+The one at the bottom just stays on.
+
+19
+00:01:03,420 --> 00:01:05,727
+There’s one thing we must never do:
+
+20
+00:01:05,727 --> 00:01:08,512
+turn on both MOSFETs on the same side.
+
+21
+00:01:08,512 --> 00:01:11,378
+That connects 24 volts straight to ground.
+
+22
+00:01:12,228 --> 00:01:15,296
+Q1 and Q3 are on the high side.
+
+23
+00:01:15,296 --> 00:01:18,485
+So why not use the P-channel from the last video?
+
+24
+00:01:18,485 --> 00:01:22,213
+Because at 8 amps, it would get about seven times hotter.
+
+25
+00:01:22,213 --> 00:01:25,449
+There are better P-channels, but with four N-channels,
+
+26
+00:01:25,449 --> 00:01:29,055
+we can use this same circuit for a brushless motor.
+
+27
+00:01:29,055 --> 00:01:33,582
+So all four are the IRFZ44N, an N-channel.
+
+28
+00:01:33,582 --> 00:01:37,885
+On the high side, its gate has to go above 24 volts.
+
+29
+00:01:37,885 --> 00:01:42,289
+The IR2110 does that with a diode and a capacitor.
+
+30
+00:01:42,289 --> 00:01:46,733
+While A is low, the capacitor charges to about 12 volts.
+
+31
+00:01:46,733 --> 00:01:49,962
+When Q1 turns on, the capacitor goes up with it,
+
+32
+00:01:49,962 --> 00:01:52,934
+and keeps the gate above the supply.
+
+33
+00:01:52,934 --> 00:01:55,598
+And where’s the diode we had across the motor?
+
+34
+00:01:55,598 --> 00:01:59,033
+Here, it would short the supply in one of the two directions.
+
+35
+00:01:59,033 --> 00:02:01,509
+But every MOSFET has a diode inside,
+
+36
+00:02:01,509 --> 00:02:03,892
+and those four do the same job.
+
+37
+00:02:04,742 --> 00:02:09,941
+As always, we test one block at a time, with LEDs before the motor.
+
+38
+00:02:09,941 --> 00:02:11,964
+First, Q1 and Q4.
+
+39
+00:02:11,964 --> 00:02:14,377
+The yellow LED follows the knob.
+
+40
+00:02:16,677 --> 00:02:18,642
+Then, Q3 and Q2.
+
+41
+00:02:18,642 --> 00:02:20,775
+Now the current goes the other way,
+
+42
+00:02:20,775 --> 00:02:23,036
+so the red one lights up instead.
+
+43
+00:02:24,886 --> 00:02:26,854
+Now we need a way to choose.
+
+44
+00:02:26,854 --> 00:02:28,884
+This switch is run and stop.
+
+45
+00:02:28,884 --> 00:02:32,934
+It cuts the 5 volts, and all four MOSFETs turn off.
+
+46
+00:02:32,934 --> 00:02:36,125
+The direction is a jumper cap on three pins.
+
+47
+00:02:36,125 --> 00:02:39,354
+It turns on the bottom MOSFET for that direction,
+
+48
+00:02:39,354 --> 00:02:42,270
+and lets the PWM through to the top one.
+
+49
+00:02:42,270 --> 00:02:44,388
+The cap can only be on one side,
+
+50
+00:02:44,388 --> 00:02:48,049
+so we can never choose both directions at once.
+
+51
+00:02:48,049 --> 00:02:51,419
+The switch is on stop, and both LEDs are off.
+
+52
+00:02:51,419 --> 00:02:53,157
+Run, and we’re in reverse.
+
+53
+00:02:53,157 --> 00:02:56,551
+I’m turning the knob back and forth, just off screen.
+
+54
+00:02:58,851 --> 00:02:59,796
+Stop.
+
+55
+00:02:59,796 --> 00:03:01,970
+I move the cap to the other side.
+
+56
+00:03:01,970 --> 00:03:04,158
+Run again, and now it’s forward.
+
+57
+00:03:08,008 --> 00:03:09,177
+Now, the motor.
+
+58
+00:03:09,177 --> 00:03:11,095
+It goes between A and B.
+
+59
+00:03:11,095 --> 00:03:13,836
+The LEDs stay, to show the direction.
+
+60
+00:03:13,836 --> 00:03:18,480
+We add a 1000 microfarad capacitor across the 24 volts,
+
+61
+00:03:18,480 --> 00:03:22,914
+and set the power supply to a limit of 3 amps.
+
+62
+00:03:22,914 --> 00:03:24,696
+The knob starts at minimum.
+
+63
+00:03:24,696 --> 00:03:26,745
+Run, and I turn it up slowly.
+
+64
+00:03:26,745 --> 00:03:29,701
+The red LED is on, so this is reverse.
+
+65
+00:03:34,001 --> 00:03:36,886
+To change direction, I turn the knob down,
+
+66
+00:03:36,886 --> 00:03:40,089
+press stop, and wait until the motor stops.
+
+67
+00:03:41,389 --> 00:03:43,213
+That wait is important.
+
+68
+00:03:43,213 --> 00:03:46,427
+A motor that is still spinning makes its own voltage.
+
+69
+00:03:46,427 --> 00:03:50,905
+If we reverse it too soon, that voltage adds to the 24 volts,
+
+70
+00:03:50,905 --> 00:03:54,539
+and the current could reach about 40 amps.
+
+71
+00:03:54,539 --> 00:03:56,458
+Now I move the cap, and run.
+
+72
+00:03:56,458 --> 00:04:00,062
+The yellow LED is on, and the motor goes forward.
+
+73
+00:04:05,912 --> 00:04:09,251
+So: four MOSFETs, two drivers, and one knob.
+
+74
+00:04:09,251 --> 00:04:11,425
+Forward, stop, and reverse.
+
+75
+00:04:11,425 --> 00:04:15,692
+A brushless motor has three wires, so it needs six MOSFETs.
+
+76
+00:04:15,692 --> 00:04:19,753
+Add one more side to this bridge, and we can drive all three.
+
+77
+00:04:19,753 --> 00:04:21,949
+That’s where this series is going.
+
+78
+00:04:21,949 --> 00:04:25,328
+The schematics, the breadboard drawings, the simulation
+
+79
+00:04:25,328 --> 00:04:27,171
+and this script are on GitHub,
+
+80
+00:04:27,171 --> 00:04:30,309
+and the datasheet links are in the description.
