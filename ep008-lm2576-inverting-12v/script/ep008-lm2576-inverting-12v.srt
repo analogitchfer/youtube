@@ -1,0 +1,287 @@
+1
+00:00:01,000 --> 00:00:03,973
+One power supply, plus 24 volts.
+
+2
+00:00:03,973 --> 00:00:07,217
+We turn it on, and the output goes the other way:
+
+3
+00:00:07,217 --> 00:00:08,063
+minus 12.
+
+4
+00:00:14,413 --> 00:00:17,368
+This is the buck converter from the last video.
+
+5
+00:00:17,368 --> 00:00:20,733
+Now we swap two parts: the inductor goes to ground,
+
+6
+00:00:20,733 --> 00:00:23,461
+and the diode goes to the output.
+
+7
+00:00:23,461 --> 00:00:26,447
+Switch on: current flows from the 24 volts,
+
+8
+00:00:26,447 --> 00:00:29,297
+through the inductor, down to ground.
+
+9
+00:00:29,297 --> 00:00:33,267
+The inductor stores energy, and the output gets nothing.
+
+10
+00:00:33,267 --> 00:00:37,088
+Switch off: the inductor keeps pushing current down to ground,
+
+11
+00:00:37,088 --> 00:00:40,635
+and the only place it can take it from is the output.
+
+12
+00:00:40,635 --> 00:00:42,925
+So the output goes below ground.
+
+13
+00:00:42,925 --> 00:00:44,830
+That’s our negative voltage.
+
+14
+00:00:46,680 --> 00:00:52,507
+But the LM2576 only knows how to make a positive voltage.
+
+15
+00:00:52,507 --> 00:00:53,986
+So we play a trick on it:
+
+16
+00:00:53,986 --> 00:00:56,902
+we connect its ground pin to the output.
+
+17
+00:00:56,902 --> 00:00:58,644
+The chip still sees 12 volts
+
+18
+00:00:58,644 --> 00:01:01,598
+between its ground pin and the real ground.
+
+19
+00:01:01,598 --> 00:01:03,861
+For the chip, everything is normal.
+
+20
+00:01:03,861 --> 00:01:07,012
+For us, its ground pin is at minus 12.
+
+21
+00:01:07,012 --> 00:01:08,273
+There’s a price.
+
+22
+00:01:08,273 --> 00:01:12,084
+The chip now sees the input plus the output:
+
+23
+00:01:12,084 --> 00:01:16,175
+24 plus 12 is 36 volts, and its limit is 40.
+
+24
+00:01:16,175 --> 00:01:20,759
+And its metal tab is at minus 12, so it must not touch ground.
+
+25
+00:01:22,609 --> 00:01:25,328
+We start from the board of the last video,
+
+26
+00:01:25,328 --> 00:01:28,326
+and change only a few wires and resistors.
+
+27
+00:01:28,326 --> 00:01:30,674
+The big parts stay where they are.
+
+28
+00:01:30,674 --> 00:01:32,958
+But be careful with the bottom rails.
+
+29
+00:01:32,958 --> 00:01:35,018
+The plus rail is now ground,
+
+30
+00:01:35,018 --> 00:01:38,291
+and the minus rail is minus 12 volts.
+
+31
+00:01:38,291 --> 00:01:41,311
+One more thing: this circuit needs a lot of current
+
+32
+00:01:41,311 --> 00:01:43,249
+for a moment when it starts.
+
+33
+00:01:43,249 --> 00:01:46,724
+So we set the limit of the power supply to 5 amps.
+
+34
+00:01:48,574 --> 00:01:53,531
+The load is a 150 ohm resistor, with the meter in series.
+
+35
+00:01:53,531 --> 00:01:56,604
+Blue is the input, and yellow is the output.
+
+36
+00:01:56,604 --> 00:01:58,868
+Right now, both are at zero.
+
+37
+00:01:58,868 --> 00:01:59,904
+Power on.
+
+38
+00:02:00,934 --> 00:02:03,343
+The input goes up to 24 volts,
+
+39
+00:02:03,343 --> 00:02:06,675
+and the output goes down, to minus 12.
+
+40
+00:02:06,675 --> 00:02:09,309
+The load gets 78 milliamps.
+
+41
+00:02:09,309 --> 00:02:11,149
+Now I turn the input down.
+
+42
+00:02:11,149 --> 00:02:12,413
+20 volts.
+
+43
+00:02:13,443 --> 00:02:14,549
+16.
+
+44
+00:02:15,579 --> 00:02:16,453
+12.
+
+45
+00:02:17,483 --> 00:02:19,485
+The output doesn’t move.
+
+46
+00:02:19,485 --> 00:02:22,654
+At 9 volts, the input is lower than the output,
+
+47
+00:02:22,654 --> 00:02:24,552
+and it’s still minus 12.
+
+48
+00:02:24,552 --> 00:02:26,723
+The buck converter can’t do that.
+
+49
+00:02:26,723 --> 00:02:28,293
+But don’t go too low.
+
+50
+00:02:28,293 --> 00:02:31,730
+The lower the input, the more current the circuit needs.
+
+51
+00:02:31,730 --> 00:02:34,680
+And if it stops, it has trouble starting again:
+
+52
+00:02:34,680 --> 00:02:36,437
+here, it needed 8 volts.
+
+53
+00:02:37,467 --> 00:02:41,461
+For real use, I’d keep the input at 12 volts or more.
+
+54
+00:02:43,311 --> 00:02:45,883
+By the way, my first try looked like this.
+
+55
+00:02:45,883 --> 00:02:48,178
+The output was still minus 12 volts,
+
+56
+00:02:48,178 --> 00:02:50,832
+but with spikes of several volts.
+
+57
+00:02:50,832 --> 00:02:52,414
+It wasn’t the converter.
+
+58
+00:02:52,414 --> 00:02:54,683
+One lead of the inductor was loose.
+
+59
+00:02:54,683 --> 00:02:57,582
+When it loses contact, even for an instant,
+
+60
+00:02:57,582 --> 00:03:00,683
+the current in the inductor has nowhere to go,
+
+61
+00:03:00,683 --> 00:03:02,514
+and we get a spike.
+
+62
+00:03:02,514 --> 00:03:05,260
+I fixed the lead, and the line is clean.
+
+63
+00:03:05,260 --> 00:03:08,958
+So if your output is noisy, check your connections first.
+
+64
+00:03:10,808 --> 00:03:13,448
+So why do we want a negative voltage?
+
+65
+00:03:13,448 --> 00:03:17,074
+Audio amplifiers and op-amps often need both,
+
+66
+00:03:17,074 --> 00:03:19,046
+plus 12 and minus 12.
+
+67
+00:03:19,046 --> 00:03:22,068
+Now we can make both from a single supply.
+
+68
+00:03:22,068 --> 00:03:23,924
+Next time, we add one MOSFET,
+
+69
+00:03:23,924 --> 00:03:27,291
+and this same chip will step the voltage up.
+
+70
+00:03:27,291 --> 00:03:30,556
+The schematic, the breadboard drawing, the simulation
+
+71
+00:03:30,556 --> 00:03:32,404
+and this script are on GitHub,
+
+72
+00:03:32,404 --> 00:03:35,426
+and the datasheet link is in the description.

@@ -1,0 +1,32 @@
+* Simplified LM2576-ADJ for LTspice and ngspice, fitted to the datasheet values:
+* 52 kHz, 1.23 V reference, about 1.35 V drop at 3 A, 5.8 A current limit in each cycle, 97% maximum duty.
+* The internal compensation is not published, so the recovery after a load step is only an estimate.
+* Not modelled: thermal shutdown, the 11 kHz mode in a short circuit, leakage, exact switching edges.
+.subckt LM2576 VIN OUT COM FB ONOFF
+Rq VIN COM 5k
+Rfb FB COM 5Meg
+Ron ONOFF COM 1Meg
+Vr r 0 PULSE(0 1 0 18.83u 0.1u 0.3u 19.23u)
+Bi 0 c I=10u*1885*(max(V(e),0)*0.5*(1-tanh(50*(V(c)-0.95)))+min(V(e),0)*0.5*(1+tanh(50*(V(c)-0.02))))
+Be e 0 V=6*(1.23-V(FB,COM))
+Re e 0 1Meg
+Cc c 0 10u
+Rc c 0 100Meg
+Bd d 0 V=min(max(V(e)+V(c),0),0.97)
+Rd d 0 1Meg
+Bl l1 0 V=0.5*(1+tanh(40*(V(isw)-5.8)))+0.5*(1+tanh(20*(V(l)-0.5)))*0.5*(1+tanh(100*(0.985-V(r))))*0.5*(1+tanh(100*(V(r)-0.01)))
+Rl l1 l 1k
+Cl l 0 50p
+Bq q1 0 V=0.5*(1+tanh(200*(V(d)-V(r))))*0.5*(1-tanh(20*(V(l)-0.5)))*0.5*(1-tanh(10*(V(ONOFF,COM)-1.4)))
+Rqq q1 q 1k
+Cqq q 0 50p
+Bs VIN s I=V(q)*max(V(VIN,OUT)-0.9,0)/0.15
+Vs s OUT 0
+Bm isw 0 V=I(Vs)
+Rm isw 0 1Meg
+.ends LM2576
+* 15SQ045 Schottky diode, simplified
+.model 15SQ045 D(Is=2u N=1.05 Rs=15m Cjo=600p tt=2n)
+* LEDs, simplified: red about 1.9 V, blue about 3 V
+.model LED1 D(Is=1e-18 N=2.0 Rs=5)
+.model LED2 D(Is=1e-24 N=2.4 Rs=10)
