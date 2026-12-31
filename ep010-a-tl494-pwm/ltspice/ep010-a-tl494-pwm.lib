@@ -1,0 +1,56 @@
+* Simplified TL494 for LTspice and ngspice, fitted to the ON Semiconductor datasheet:
+* f = 1.1 / (RT x CT), 0 to 3 V sawtooth, dead time set for 95% maximum and 0% at 2.8 V on pin 4, 5 V reference from about 6.4 V of supply.
+* Pin order = pins 1 to 16. The flip-flop follows pin 13: at ground both outputs work together, at VREF they take turns.
+* Not modelled: exact edges, temperature, the current limit of the reference. The voltage drop of the outputs (1.4 V) is the
+* emitter-follower value of the datasheet. The real one can be smaller.
+.subckt TL494 IN1P IN1N COMP DTC CT RT COM C1 E1 E2 C2 VCC OC VREF IN2N IN2P
+Rq VCC COM 1.6k
+Bref ri COM V=2.5*(1+tanh(10*(V(VCC,COM)-6.43)))
+Rref ri VREF 0.5
+Ert rt1 COM VREF COM 0.643
+Vrt rt1 RT 0
+Bct COM CT I=max(I(Vrt),0)
+* discharge: a small latch (ds) turns on at 3 V and off near 0 V. Everything is smooth, so the solver never has to jump
+Bds ds0 COM V=0.5*(1+tanh(100*(V(CT,COM)-3.0+2.93*V(ds,COM))))
+Rds ds0 ds 1k
+Cds ds COM 20p
+Bdis CT COM I=max(V(ds,COM)-0.1,0)*V(CT,COM)/25
+Ba1 a1 COM V=min(max(1000*(V(IN1P,IN1N)),0),4.5)
+Ba2 a2 COM V=min(max(1000*(V(IN2P,IN2N)),0),4.5)
+D1 a1 COMP DAMP
+D2 a2 COMP DAMP
+Rc COMP COM 5k
+Bon on0 COM V=0.5*(1+tanh(100*(V(CT,COM)-V(DTC,COM)-0.27)))*0.5*(1+tanh(100*(V(CT,COM)-V(COMP,COM)+0.7)))*0.5*(1+tanh(10*(V(VREF,COM)-4)))
+Ron on0 on 1k
+Con on COM 30p
+Rdt DTC VREF 5Meg
+* flip-flop, clocked at the start of each cycle
+Bk ck COM V=0.5*(1-tanh(40*(V(CT,COM)-0.5)))
+Rk ck COM 1Meg
+Bs1 COM m I=(V(q,COM)-V(m,COM))*V(ck,COM)/200
+Cm m COM 100p
+Bn nq COM V=1-V(mb,COM)
+Bmb mb0 COM V=0.5*(1+tanh(20*(V(m,COM)-0.5)))
+Rmb mb0 mb 1k
+Cmb mb COM 10p
+Bck2 cb COM V=0.5*(1+tanh(40*(V(CT,COM)-0.9)))
+Rcb cb COM 1Meg
+Bs2 COM q I=(V(nq,COM)-V(q,COM))*V(cb,COM)/200
+Cq q COM 100p
+Bo1 g10 COM V=V(on)*(0.5*(1-tanh(5*(V(OC,COM)-1.5)))+0.5*(1+tanh(5*(V(OC,COM)-1.5)))*0.5*(1+tanh(20*(V(q,COM)-0.5))))
+Bo2 g20 COM V=V(on)*(0.5*(1-tanh(5*(V(OC,COM)-1.5)))+0.5*(1+tanh(5*(V(OC,COM)-1.5)))*0.5*(1-tanh(20*(V(q,COM)-0.5))))
+Rg1 g10 g1 1k
+Cg1 g1 COM 10p
+Bq1 C1 E1 I=V(g1)*max(V(C1,E1)-1.35,0)/5
+Rg2 g20 g2 1k
+Cg2 g2 COM 10p
+Bq2 C2 E2 I=V(g2)*max(V(C2,E2)-1.35,0)/5
+R1 C1 COM 10Meg
+R2 E1 COM 10Meg
+R3 C2 COM 10Meg
+R4 E2 COM 10Meg
+.model DAMP D(Is=1e-12 N=1)
+.ends TL494
+* LEDs, simplified: red about 1.9 V, blue about 2.9 V
+.model LEDR D(Is=1e-18 N=2.0 Rs=5)
+.model LEDB D(Is=1.3e-27 N=2.0 Rs=5)

@@ -1,0 +1,535 @@
+1
+00:00:01,000 --> 00:00:03,784
+This chip turns a knob into PWM.
+
+2
+00:00:03,784 --> 00:00:07,740
+It’s the TL494, and it will control the PWM signal
+
+3
+00:00:07,740 --> 00:00:12,293
+that translates into the power of our brushless motor.
+
+4
+00:00:12,293 --> 00:00:14,132
+Today, we go through all of it:
+
+5
+00:00:14,132 --> 00:00:16,992
+what every pin does, and which ones we need.
+
+6
+00:00:23,342 --> 00:00:27,255
+We made PWM before, with a 555.
+
+7
+00:00:27,255 --> 00:00:30,887
+The TL494 was made for this job.
+
+8
+00:00:30,887 --> 00:00:33,182
+It has its own 5 volt supply,
+
+9
+00:00:33,182 --> 00:00:36,980
+one knob takes the PWM from zero to almost full,
+
+10
+00:00:36,980 --> 00:00:41,170
+and later it can also limit the motor current.
+
+11
+00:00:41,170 --> 00:00:42,852
+It has 16 pins.
+
+12
+00:00:42,852 --> 00:00:45,632
+We start with the ones that make our PWM,
+
+13
+00:00:45,632 --> 00:00:47,849
+and then we look at the rest.
+
+14
+00:00:49,699 --> 00:00:53,520
+Pin 12 is the supply, from 7 to 40 volts.
+
+15
+00:00:53,520 --> 00:00:54,874
+We use 12.
+
+16
+00:00:54,874 --> 00:00:56,903
+Pin 7 is ground.
+
+17
+00:00:56,903 --> 00:00:58,848
+Pin 14 is an output.
+
+18
+00:00:58,848 --> 00:01:01,190
+The chip makes its own 5 volts there,
+
+19
+00:01:01,190 --> 00:01:03,686
+and it can give up to 10 milliamps.
+
+20
+00:01:03,686 --> 00:01:06,387
+That’s enough for our knob and our LED.
+
+21
+00:01:08,237 --> 00:01:10,889
+Every PWM needs a rhythm.
+
+22
+00:01:10,889 --> 00:01:14,170
+The resistor on pin 6 sets a constant current,
+
+23
+00:01:14,170 --> 00:01:17,873
+and that current charges the capacitor on pin 5.
+
+24
+00:01:17,873 --> 00:01:20,287
+The voltage goes up in a straight line,
+
+25
+00:01:20,287 --> 00:01:22,548
+drops to zero, and starts again.
+
+26
+00:01:22,548 --> 00:01:24,244
+That’s a sawtooth.
+
+27
+00:01:24,244 --> 00:01:28,528
+The frequency is 1.1 divided by R times C.
+
+28
+00:01:28,528 --> 00:01:31,654
+With 5.6 kiloohms and 10 nanofarads,
+
+29
+00:01:31,654 --> 00:01:34,192
+we get about 20 kilohertz.
+
+30
+00:01:34,192 --> 00:01:35,728
+Most people can’t hear that,
+
+31
+00:01:35,728 --> 00:01:37,459
+so the motor won’t whistle.
+
+32
+00:01:39,309 --> 00:01:42,956
+Inside the chip, a comparator looks at two voltages:
+
+33
+00:01:42,956 --> 00:01:46,812
+the sawtooth, and the voltage of our knob on pin 4.
+
+34
+00:01:46,812 --> 00:01:49,768
+When the sawtooth is higher, the output is on.
+
+35
+00:01:49,768 --> 00:01:51,899
+When it’s lower, the output is off.
+
+36
+00:01:53,199 --> 00:01:56,059
+So a high knob voltage gives short pulses,
+
+37
+00:01:56,059 --> 00:01:58,518
+and a low one gives long pulses.
+
+38
+00:01:58,518 --> 00:02:01,827
+Above about 3 volts, the sawtooth never gets there,
+
+39
+00:02:01,827 --> 00:02:03,699
+and the output stays off.
+
+40
+00:02:04,999 --> 00:02:07,274
+This pin is called dead-time control,
+
+41
+00:02:07,274 --> 00:02:10,629
+because it sets how long the output must stay off.
+
+42
+00:02:10,629 --> 00:02:11,972
+Even at zero volts,
+
+43
+00:02:11,972 --> 00:02:15,575
+the chip keeps it off for about 4% of the time.
+
+44
+00:02:15,575 --> 00:02:18,596
+So the maximum is about 96%.
+
+45
+00:02:20,446 --> 00:02:22,280
+The output is a transistor,
+
+46
+00:02:22,280 --> 00:02:24,318
+and both of its ends come out:
+
+47
+00:02:24,318 --> 00:02:27,926
+pin 8 is the collector, and pin 9 is the emitter.
+
+48
+00:02:27,926 --> 00:02:30,761
+The chip lets us choose how to connect them.
+
+49
+00:02:30,761 --> 00:02:33,206
+We connect the collector to 5 volts,
+
+50
+00:02:33,206 --> 00:02:35,999
+and we take the PWM from the emitter.
+
+51
+00:02:35,999 --> 00:02:39,160
+When the transistor is on, the output goes high.
+
+52
+00:02:39,160 --> 00:02:42,436
+When it’s off, this resistor pulls it down to zero.
+
+53
+00:02:43,736 --> 00:02:45,530
+We chose this for safety.
+
+54
+00:02:45,530 --> 00:02:48,656
+If the chip has no power, the PWM is low,
+
+55
+00:02:48,656 --> 00:02:50,888
+and our motor will be off.
+
+56
+00:02:52,738 --> 00:02:54,307
+Here it is on the scope.
+
+57
+00:02:54,307 --> 00:02:57,881
+This is the sawtooth, this is the knob voltage,
+
+58
+00:02:57,881 --> 00:02:59,682
+and this is the PWM.
+
+59
+00:02:59,682 --> 00:03:03,476
+As the knob voltage goes down, the pulses get wider.
+
+60
+00:03:06,776 --> 00:03:09,423
+We measured 22.3 kilohertz.
+
+61
+00:03:09,423 --> 00:03:14,096
+The formula said 19.6, but real parts are never exact,
+
+62
+00:03:14,096 --> 00:03:18,530
+and a capacitor like ours can easily be 10% off.
+
+63
+00:03:18,530 --> 00:03:21,334
+The PWM goes from zero to 95%,
+
+64
+00:03:21,334 --> 00:03:25,697
+and its high level is a little over 4 volts.
+
+65
+00:03:27,547 --> 00:03:29,502
+Now, the pins we don’t use.
+
+66
+00:03:29,502 --> 00:03:33,120
+There is a second transistor, on pins 10 and 11.
+
+67
+00:03:33,120 --> 00:03:36,910
+We left it alone, because we only need one small signal,
+
+68
+00:03:36,910 --> 00:03:39,422
+and one transistor is plenty.
+
+69
+00:03:39,422 --> 00:03:42,633
+Pin 13 decides how the two work together.
+
+70
+00:03:42,633 --> 00:03:44,968
+With pin 13 to ground, like ours,
+
+71
+00:03:44,968 --> 00:03:47,300
+both switch at the same time.
+
+72
+00:03:47,300 --> 00:03:49,186
+We could connect them in parallel,
+
+73
+00:03:49,186 --> 00:03:50,657
+to share more current.
+
+74
+00:03:51,957 --> 00:03:55,241
+With pin 13 to 5 volts, they take turns.
+
+75
+00:03:55,241 --> 00:03:56,890
+This is called push-pull.
+
+76
+00:03:56,890 --> 00:03:59,492
+Each one works at half the frequency,
+
+77
+00:03:59,492 --> 00:04:02,304
+and never more than 48% of the time.
+
+78
+00:04:02,304 --> 00:04:05,276
+It’s used in power supplies with a transformer,
+
+79
+00:04:05,276 --> 00:04:08,877
+where each transistor drives one half of the winding.
+
+80
+00:04:10,177 --> 00:04:13,665
+Could they drive the top and bottom MOSFETs of our motor?
+
+81
+00:04:13,665 --> 00:04:14,464
+No.
+
+82
+00:04:14,464 --> 00:04:17,390
+For that, one must be on when the other is off.
+
+83
+00:04:17,390 --> 00:04:19,893
+Here, there are times when both are off.
+
+84
+00:04:19,893 --> 00:04:22,392
+That job belongs to our gate driver.
+
+85
+00:04:24,242 --> 00:04:27,200
+The last part is how the chip corrects itself.
+
+86
+00:04:27,200 --> 00:04:30,669
+Imagine a power supply that must stay at 5 volts.
+
+87
+00:04:30,669 --> 00:04:33,032
+Something has to watch the output
+
+88
+00:04:33,032 --> 00:04:35,945
+and change the PWM when it moves.
+
+89
+00:04:35,945 --> 00:04:37,862
+That’s the error amplifier.
+
+90
+00:04:37,862 --> 00:04:39,410
+It compares two voltages:
+
+91
+00:04:39,410 --> 00:04:41,762
+the one we measure, on the plus input,
+
+92
+00:04:41,762 --> 00:04:44,519
+and the one we want, on the minus input.
+
+93
+00:04:44,519 --> 00:04:46,570
+If the measured one is too high,
+
+94
+00:04:46,570 --> 00:04:49,106
+the amplifier’s output goes up.
+
+95
+00:04:49,106 --> 00:04:51,613
+That output goes to a second comparator,
+
+96
+00:04:51,613 --> 00:04:53,334
+with the same sawtooth.
+
+97
+00:04:53,334 --> 00:04:54,808
+It works like our knob:
+
+98
+00:04:54,808 --> 00:04:57,523
+a higher voltage makes shorter pulses.
+
+99
+00:04:57,523 --> 00:04:59,905
+So the power supply goes back down.
+
+100
+00:04:59,905 --> 00:05:01,271
+This is feedback.
+
+101
+00:05:02,571 --> 00:05:05,734
+Now two voltages want to control the PWM:
+
+102
+00:05:05,734 --> 00:05:08,019
+the knob and the feedback.
+
+103
+00:05:08,019 --> 00:05:09,595
+The higher one wins.
+
+104
+00:05:09,595 --> 00:05:12,537
+In other words, the one that asks for less power
+
+105
+00:05:12,537 --> 00:05:13,523
+always wins.
+
+106
+00:05:14,823 --> 00:05:17,400
+There are two of these amplifiers,
+
+107
+00:05:17,400 --> 00:05:20,637
+on pins 1 and 2, and on pins 16 and 15.
+
+108
+00:05:20,637 --> 00:05:22,953
+Both outputs meet inside the chip,
+
+109
+00:05:22,953 --> 00:05:26,093
+and that point is pin 3, the feedback pin.
+
+110
+00:05:26,093 --> 00:05:29,821
+In a power supply, we put a resistor and a capacitor here,
+
+111
+00:05:29,821 --> 00:05:31,557
+so the correction is smooth
+
+112
+00:05:31,557 --> 00:05:34,742
+and the output doesn’t swing up and down.
+
+113
+00:05:34,742 --> 00:05:37,431
+In our circuit, nothing is measured yet,
+
+114
+00:05:37,431 --> 00:05:39,526
+so we park both amplifiers.
+
+115
+00:05:39,526 --> 00:05:41,595
+The plus inputs go to ground,
+
+116
+00:05:41,595 --> 00:05:44,373
+and the minus inputs go to 5 volts.
+
+117
+00:05:44,373 --> 00:05:48,399
+Their outputs stay low, and only the knob is in control.
+
+118
+00:05:48,399 --> 00:05:50,892
+That’s why pin 3 is not connected.
+
+119
+00:05:52,742 --> 00:05:56,141
+So what will the TL494 do in our driver?
+
+120
+00:05:56,141 --> 00:05:57,518
+Two things.
+
+121
+00:05:57,518 --> 00:05:59,489
+First, the PWM from pin 9
+
+122
+00:05:59,489 --> 00:06:02,843
+will set how much power the motor gets.
+
+123
+00:06:02,843 --> 00:06:04,779
+That part works today.
+
+124
+00:06:04,779 --> 00:06:05,693
+Second, later,
+
+125
+00:06:05,693 --> 00:06:09,173
+one error amplifier will watch the motor current.
+
+126
+00:06:09,173 --> 00:06:12,484
+If the current gets too high, the pulses get shorter,
+
+127
+00:06:12,484 --> 00:06:14,575
+before anything gets too hot.
+
+128
+00:06:14,575 --> 00:06:18,300
+That’s why we chose this chip and not the 555.
+
+129
+00:06:19,600 --> 00:06:21,299
+Next, in episode 10-b,
+
+130
+00:06:21,299 --> 00:06:25,392
+we connect this PWM to a gate driver and two MOSFETs,
+
+131
+00:06:25,392 --> 00:06:29,263
+the first of the three phases of our motor.
+
+132
+00:06:29,263 --> 00:06:31,660
+The schematic, the breadboard diagram,
+
+133
+00:06:31,660 --> 00:06:34,499
+the simulation and this script are on GitHub,
+
+134
+00:06:34,499 --> 00:06:37,273
+and the datasheet is in the description.
